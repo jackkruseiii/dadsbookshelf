@@ -50,6 +50,7 @@
   var viewBtns = Array.prototype.slice.call(document.querySelectorAll(".views button[data-view]"));
   var themeBtns = Array.prototype.slice.call(document.querySelectorAll(".views button[data-theme]"));
   var bars = Array.prototype.slice.call(document.querySelectorAll(".bar"));
+  var featuredBtn = document.querySelector("[data-featured]");   // the "Read in <year>" button; absent when switched off
   var state = { view: "greats", q: "", theme: "", region: "", type: "", year: "", min: "", sort: "recent", great: false, africa: false, words: false, book: "" };
   var KEYS = ["q","theme","region","type","year","min","great","africa","words"];
   var INDEX = null;                       // id -> [facts, words] (folded), loaded once
@@ -168,6 +169,7 @@
     themeBtns.forEach(function(b){
       b.setAttribute("aria-pressed", String(v === "all" && b.dataset.theme === state.theme));
     });
+    if(featuredBtn) featuredBtn.setAttribute("aria-pressed", String(v === "all" && state.year === featuredBtn.dataset.featured));
     $("hero").hidden = v !== "greats";
     $("numbers").hidden = v !== "all";
     $("numbers").classList.toggle("searching", !!state.q);
@@ -225,6 +227,16 @@
       change(true);
       window.scrollTo(0, 0);
     });
+  });
+  if(featuredBtn) featuredBtn.addEventListener("click", function(e){
+    if(e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    clearFilters();
+    state.view = "all";
+    state.year = featuredBtn.dataset.featured;
+    sel.year.value = state.year;
+    change(true);
+    window.scrollTo(0, 0);
   });
   var typing;
   q.addEventListener("input", function(){

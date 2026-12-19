@@ -47,6 +47,13 @@ GREATS_INTRO = "Start here. These are books that can change and shape you, aligh
 AUTHORS_INTRO = "Writers I've come back to more than once — the surest sign a voice actually stuck."
 NO_REVIEW = "No full review on file for this one — just the record that it was read."
 
+# ---- Featured-year button ----
+# The gold "Read in <year>" button at the top of the home page. To switch it off,
+# set FEATURED_YEAR = None and run build.py. To feature another year, change the number.
+# The count comes from books.json. The button opens the existing year filter, so the
+# link ?view=all&year=<year> keeps working even after the button is gone.
+FEATURED_YEAR = 2026
+
 # ---- Beyond Achebe cross-links (same rules as the original site) ----
 BA_COUNTRIES = [
     "Algeria", "Libya", "Morocco", "Tunisia", "Mauritania", "Cameroon", "Ghana", "Nigeria", "Senegal", "Togo",
@@ -375,6 +382,19 @@ class Site:
 <div class="wrap views-row themes-row" role="group" aria-label="Browse by theme">{theme_tabs}</div></nav>
 <main id="main">
 ''')
+        # featured-year button (switch lives at FEATURED_YEAR near the top of this file)
+        featured = ""
+        fy_n = sum(1 for b in books if b["yearRead"] == FEATURED_YEAR) if FEATURED_YEAR else 0
+        if fy_n:
+            fy_5 = sum(1 for b in books if b["yearRead"] == FEATURED_YEAR and b.get("rating") == 5)
+            featured = (f'<div class="featured"><div class="wrap">'
+                        f'<a class="featured-btn" href="?view=all&amp;year={FEATURED_YEAR}" data-featured="{FEATURED_YEAR}" aria-pressed="false">'
+                        f'<span class="featured-year">{FEATURED_YEAR}</span>'
+                        f'<span class="featured-text"><b>Read in {FEATURED_YEAR}</b>'
+                        f'<small>{fy_n} books{f", {fy_5} rated five stars" if fy_5 else ""}</small></span>'
+                        f'<span class="featured-go" aria-hidden="true">See the year →</span></a>'
+                        f'</div></div>\n')
+        out.append(featured)
         # hero with the shelf of spines
         spines = "".join(
             f'<a class="face" href="book/{self.slug[b["id"]]}/" data-id="{b["id"]}" '
