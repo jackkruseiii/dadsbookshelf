@@ -19,6 +19,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "site-src"
+def _asset_version():
+    # Short fingerprint of the design files. It goes on the stylesheet and script links so a
+    # phone or browser that saved an older copy fetches the new one after any design change.
+    import hashlib
+    h = hashlib.sha1()
+    for n in ("site.css", "feedback.css", "site.js"):
+        h.update((SRC / n).read_bytes())
+    return h.hexdigest()[:8]
+ASSET_V = _asset_version()
 SITE_URL = "https://jackkruseiii.github.io/dadsbookshelf/"
 SITE_NAME = "Dad's Bookshelf"
 TAGLINE = "one shelf, since 2009"
@@ -312,7 +321,7 @@ class Site:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{root}assets/site.css">
+<link rel="stylesheet" href="{root}assets/site.css?v={ASSET_V}">
 {ld}</head>
 '''
 
@@ -355,7 +364,7 @@ class Site:
     </div>
   </div>
 </footer>
-<script src="{root}assets/site.js" defer></script>
+<script src="{root}assets/site.js?v={ASSET_V}" defer></script>
 '''
 
     def home(self):
