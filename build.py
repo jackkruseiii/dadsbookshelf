@@ -232,7 +232,7 @@ class Site:
 
     def description(self, b):
         """Facts plus a verbatim cut of his own words. Nothing is written here."""
-        facts = f'{b["title"]} by {b["author"]}. Read in {b["yearRead"]}'
+        facts = f'{b["title"]} by {b["author"]}. Read {"by " + b["readBy"] + " " if b.get("readBy") else ""}in {b["yearRead"]}'
         if b.get("rating"):
             facts += f', rated {b["rating"]} out of 5'
         facts += "."
@@ -277,7 +277,7 @@ class Site:
         a = " ".join(f'{k}="{e(v)}"' for k, v in attrs.items())
         quote = f'<span class="bk-quote">“{e(cut(qs[0][0], 150))}”</span>' if qs else ""
         badge = (f'<a class="ba" href="{e(ba_link(b.get("country")))}" target="_blank" rel="noopener" '
-                 f'title="See this on Beyond Achebe">Beyond Achebe</a>') if b.get("africa") else ""
+                 f'title="See this on Beyond Achebe">Beyond Achebe</a>') if b.get("africa") and not b.get("readBy") else ""
         no = f'<span class="bk-no">{roman(g)}</span>' if g else ""
         great = '<span class="bk-great">All-time great</span>' if b.get("isGreat") else ""
         return (f'<li class="bk" {a}><a class="bk-link" href="{root}book/{self.slug[b["id"]]}/">'
@@ -285,7 +285,7 @@ class Site:
                 f'<span class="bk-title">{e(b["title"])}</span>'
                 f'<span class="bk-author">{e(b["author"])}</span>{quote}'
                 f'<span class="bk-snip" hidden></span>'
-                f'<span class="bk-meta"><span>Read {b["yearRead"]}</span>{stars(b.get("rating"))}'
+                f'<span class="bk-meta"><span>Read {"by " + e(b["readBy"]) + ", " if b.get("readBy") else ""}{b["yearRead"]}</span>{stars(b.get("rating"))}'
                 f'<span class="bk-theme">{e(b["theme"])}</span>{great}</span>'
                 f'</span></a>{badge}</li>')
 
@@ -508,6 +508,8 @@ class Site:
             from urllib.parse import quote
             return f'<a class="chip" href="{root}?view=all&amp;{param}={quote(str(value))}">{e(label)}</a>'
         facts = [("Read", chip(b["yearRead"], "year", b["yearRead"]))]
+        if b.get("readBy"):
+            facts.append(("Read by", e(b["readBy"])))
         if b.get("rereadYears"):
             facts.append(("Read again", ", ".join(str(y) for y in b["rereadYears"])))
         if b.get("pubYear"):
@@ -543,7 +545,7 @@ class Site:
             parts.append(f'<blockquote><p>“{e(q)}”</p>{cite}</blockquote>')
         if b.get("link"):
             parts.append(f'<p><a class="out" href="{e(b["link"])}" target="_blank" rel="noopener">{link_label}</a></p>')
-        if b.get("africa"):
+        if b.get("africa") and not b.get("readBy"):
             parts.append(f'<div class="ba-block"><p>This book is also catalogued on Beyond Achebe, a literary atlas of Africa.</p>'
                          f'<a href="{e(ba_link(b.get("country")))}" target="_blank" rel="noopener">Open Beyond Achebe</a></div>')
         mail = ("mailto:?subject=" + _q(f'{b["title"]} — {SITE_NAME}') + "&body=" + _q(url))
@@ -602,7 +604,7 @@ class Site:
         for b in self.books:
             facts = " ".join(str(x) for x in (b["title"], b["author"], b.get("country"), b.get("region"),
                                                b.get("type"), b.get("secondaryType"), b["theme"],
-                                               b["yearRead"], b.get("pubYear")) if x)
+                                               b["yearRead"], b.get("pubYear"), b.get("readBy")) if x)
             body = " ¶ ".join(x for x in ([self.own_words(b)] + [q for q, _ in self.quotes(b)]) if x)
             idx[str(b["id"])] = [facts, " ".join(body.split())]
         return idx

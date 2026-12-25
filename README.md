@@ -47,6 +47,8 @@ Everything on the site comes from `books.json`. Other files are not authoritativ
 
 When in doubt, `books.json` wins.
 
+`readBy` is optional. Set it (for example `"readBy": "Emily"`) only when someone other than Jack read the book; it shows on the card and the book page. Such a book gets no Beyond Achebe link, because that site lists only books Jack read.
+
 ## Monthly update workflow
 
 `books.json` is never edited by hand. Updates are done by asking Claude, which edits the file, checks it, and pushes.
