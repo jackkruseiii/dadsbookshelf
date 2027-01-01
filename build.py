@@ -522,7 +522,8 @@ class Site:
         if b.get("region"):
             place.append(chip(b["region"], "region", b["region"]))
         if b.get("country") and b["country"] != b.get("region"):
-            place.append(chip(b["country"], "q", b["country"]))
+            # "Japan, North Korea" gets one tag per country
+            place.extend(chip(c.strip(), "q", c.strip()) for c in b["country"].split(",") if c.strip())
         if place:
             facts.append(("Setting", " ".join(place)))
         parts.append('<dl class="book-facts">' + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in facts)
